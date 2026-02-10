@@ -895,13 +895,11 @@ const Component = () => {
                           {item.presence.length > 0 && (
                             <AvatarGroup size="small" maxAvatars={3} items={item.presence} />
                           )}
-                          {item._id !== SCRATCHPAD_PROJECT_ID && (
-                            <ProjectDropdown
-                              organizationId={organizationId}
-                              project={item}
-                              storageRules={storageRules}
-                            />
-                          )}
+                          <ProjectDropdown
+                            organizationId={organizationId}
+                            project={item}
+                            storageRules={storageRules}
+                          />
                         </div>
                       </GridListItem>
                     );

@@ -121,7 +121,7 @@ export async function migrateProjectsUnderOrganization(personalOrganizationId: s
 }
 
 export const DEFAULT_STORAGE_RULES = {
-  enableCloudSync: true,
+  enableCloudSync: false,
   enableLocalVault: true,
   enableGitSync: true,
   isOverridden: false,
@@ -137,7 +137,7 @@ export async function fetchAndCacheOrganizationStorageRule(
     return {
       enableCloudSync: false,
       enableLocalVault: true,
-      enableGitSync: false,
+      enableGitSync: true,
       isOverridden: false,
     };
   }
