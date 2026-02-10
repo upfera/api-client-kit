@@ -43,14 +43,13 @@ import type { GitRepository } from '~/models/git-repository';
 import { sortProjects } from '~/models/helpers/project';
 import type { MockServer } from '~/models/mock-server';
 import type { Organization } from '~/models/organization';
-import { isOwnerOfOrganization, isPersonalOrganization, isScratchpadOrganizationId } from '~/models/organization';
+import { isOwnerOfOrganization, isPersonalOrganization, isScratchpadOrganizationId, SCRATCHPAD_ORGANIZATION_ID } from '~/models/organization';
 import {
   getProjectStorageTypeLabel,
   isGitProject,
   isLocalProject,
   isRemoteProject,
   type Project,
-  SCRATCHPAD_PROJECT_ID,
 } from '~/models/project';
 import { isDesign, scopeToActivity, type Workspace, type WorkspaceScope } from '~/models/workspace';
 import type { WorkspaceMeta } from '~/models/workspace-meta';
@@ -80,6 +79,7 @@ import { TimeFromNow } from '~/ui/components/time-from-now';
 import { useInsomniaEventStreamContext } from '~/ui/context/app/insomnia-event-stream-context';
 import { useLoaderDeferData } from '~/ui/hooks/use-loader-defer-data';
 import { useOrganizationPermissions } from '~/ui/hooks/use-organization-features';
+import upferaLogo from '~/ui/images/upfera_logo.svg';
 import { insomniaFetch } from '~/ui/insomnia-fetch';
 import { DEFAULT_STORAGE_RULES } from '~/ui/organization-utils';
 import { trackTempProjectOpened } from '~/ui/temp-segment-tracking';
@@ -424,8 +424,14 @@ export async function clientLoader({ params }: LoaderFunctionArgs) {
   }
 
   if (!sessionId) {
-    await logout();
-    throw redirect(href('/auth/login'));
+    if (isScratchpadOrganizationId(organizationId)) {
+      // proceed without redirect
+    } else {
+      try {
+        await logout();
+      } catch { }
+      throw redirect(`/organization/${SCRATCHPAD_ORGANIZATION_ID}`);
+    }
   }
 
   invariant(projectId, 'projectId parameter is required');
@@ -816,46 +822,7 @@ const Component = () => {
           >
             <div className="flex flex-1 flex-col divide-y divide-solid divide-(--hl-md) overflow-hidden">
               <div className="flex h-[40px] flex-col items-start justify-center p-(--padding-sm)">
-                <Select
-                  aria-label="Organizations"
-                  onSelectionChange={id => {
-                    navigate(`/organization/${id}`);
-                  }}
-                  selectedKey={organizationId}
-                >
-                  <Button className="flex flex-1 items-center justify-center gap-2 rounded-xs px-4 py-1 text-sm font-bold text-(--color-font) ring-1 ring-transparent transition-all hover:bg-(--hl-xs) focus:ring-(--hl-md) focus:ring-inset aria-pressed:bg-(--hl-sm)">
-                    <SelectValue<Organization> className="flex items-center justify-center gap-2 truncate">
-                      {({ selectedItem }) => {
-                        return selectedItem?.display_name || 'Select an organization';
-                      }}
-                    </SelectValue>
-                    <Icon icon="caret-down" />
-                  </Button>
-                  <Popover className="flex min-w-max flex-col overflow-y-hidden">
-                    <ListBox
-                      items={organizationData?.organizations}
-                      className="min-w-max overflow-y-auto rounded-md border border-solid border-(--hl-sm) bg-(--color-bg) py-2 text-sm shadow-lg select-none focus:outline-hidden"
-                    >
-                      {item => (
-                        <ListBoxItem
-                          id={item.id}
-                          key={item.id}
-                          className="flex h-(--line-height-xs) w-full items-center gap-2 bg-transparent px-(--padding-md) whitespace-nowrap text-(--color-font) transition-colors hover:bg-(--hl-sm) focus:bg-(--hl-xs) focus:outline-hidden disabled:cursor-not-allowed aria-selected:font-bold"
-                          aria-label={item.display_name}
-                          textValue={item.display_name}
-                          value={item}
-                        >
-                          {({ isSelected }) => (
-                            <Fragment>
-                              <span>{item.display_name}</span>
-                              {isSelected && <Icon icon="check" className="justify-self-end text-(--color-success)" />}
-                            </Fragment>
-                          )}
-                        </ListBoxItem>
-                      )}
-                    </ListBox>
-                  </Popover>
-                </Select>
+                <img src={upferaLogo} alt="Amina Bank Logo" className="h-20 w-20" />
               </div>
               <div className="flex flex-1 flex-col overflow-hidden">
                 <Heading className="p-(--padding-sm) text-xs uppercase">Projects ({projectsCount})</Heading>
@@ -936,13 +903,11 @@ const Component = () => {
                           {item.presence.length > 0 && (
                             <AvatarGroup size="small" maxAvatars={3} items={item.presence} />
                           )}
-                          {item._id !== SCRATCHPAD_PROJECT_ID && (
-                            <ProjectDropdown
-                              organizationId={organizationId}
-                              project={item}
-                              storageRules={storageRules}
-                            />
-                          )}
+                          <ProjectDropdown
+                            organizationId={organizationId}
+                            project={item}
+                            storageRules={storageRules}
+                          />
                         </div>
                       </GridListItem>
                     );

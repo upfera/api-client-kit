@@ -30,8 +30,12 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const { id: sessionId, accountId } = await userSession.getOrCreate();
 
   if (isScratchpadOrganizationId(organizationId)) {
+    const scratchpadFeatures: FeatureList = {
+      ...fallbackFeatures,
+      gitSync: { enabled: true, reason: '' },
+    };
     return {
-      featuresPromise: Promise.resolve(fallbackFeatures),
+      featuresPromise: Promise.resolve(scratchpadFeatures),
       billingPromise: Promise.resolve(fallbackBilling),
     };
   }

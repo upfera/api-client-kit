@@ -19,7 +19,6 @@ export async function clientAction({ params }: Route.ClientActionArgs) {
 
   const user = await models.userSession.getOrCreate();
   const sessionId = user.id;
-  invariant(sessionId, 'User must be logged in to delete a project');
 
   try {
     await projectLock.lock();

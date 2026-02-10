@@ -11,6 +11,7 @@ export const canDuplicate = false;
 export const canSync = false;
 
 export const SCRATCHPAD_PROJECT_ID = `${prefix}_scratchpad`;
+export const SCRATCHPAD_PROJECT_NAME = `Scratch pad`;
 
 // This is used to identify Git Projects that are not connected to a remote yet
 export const EMPTY_GIT_PROJECT_ID = 'empty';

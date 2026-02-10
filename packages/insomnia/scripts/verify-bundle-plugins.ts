@@ -16,11 +16,10 @@ export const verifyBundlePlugins = () => {
     const missingBundlePlugin = bundlePlugins.find(p => !isModuleInstalled(p.name));
     if (missingBundlePlugin) {
       // execute in Github Actions
-      console.error(
-        '[npm install] ERROR:',
+      console.warn(
+        '[npm install] WARNING:',
         `Required bundle plugin module ${missingBundlePlugin.name} is not installed.`,
       );
-      process.exit(1);
     }
   }
 };

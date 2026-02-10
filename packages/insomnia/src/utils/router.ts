@@ -86,20 +86,9 @@ export const getInitialRouteForOrganization = async ({
 };
 
 export const getInitialEntry = async () => {
-  // If the user has not seen the onboarding, then show it
-  // Otherwise if the user is not logged in and has not logged in before, then show the login
-  // Otherwise if the user is logged in, then show the organization
+  // Skip onboarding and go directly to Scratch Pad for users who are not logged in
+  // If the user is logged in use the existing organization routing
   try {
-    const hasSeenOnboardingV12 = Boolean(window.localStorage.getItem('hasSeenOnboardingV12'));
-
-    if (!hasSeenOnboardingV12) {
-      return href('/onboarding/*', {
-        '*': '',
-      });
-    }
-
-    const hasUserLoggedInBefore = window.localStorage.getItem('hasUserLoggedInBefore');
-
     const user = await models.userSession.getOrCreate();
     if (user.id) {
       const organizations = JSON.parse(
@@ -130,10 +119,7 @@ export const getInitialEntry = async () => {
       };
     }
 
-    if (hasUserLoggedInBefore) {
-      return href('/auth/login');
-    }
-
+    // Not logged in: go straight to Scratch Pad
     return href('/organization/:organizationId/project/:projectId/workspace/:workspaceId/debug', {
       organizationId: SCRATCHPAD_ORGANIZATION_ID,
       projectId: SCRATCHPAD_PROJECT_ID,

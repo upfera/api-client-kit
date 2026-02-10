@@ -297,7 +297,7 @@ async function _createModelInstances() {
       console.log('[main] Initializing Scratch Pad Project');
       await models.project.create({
         _id: models.project.SCRATCHPAD_PROJECT_ID,
-        name: getProductName(),
+        name: models.project.SCRATCHPAD_PROJECT_NAME,
         remoteId: null,
         parentId: models.organization.SCRATCHPAD_ORGANIZATION_ID,
       });

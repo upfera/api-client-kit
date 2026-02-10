@@ -31,11 +31,20 @@ export function useOrganizationPermissions() {
 
   const { featuresPromise, billingPromise } = permissionsFetcher.data || {};
   // Features and billing return a promise using react-router's defer() so we need to wait for the data to be available.
-  const [features = fallbackFeatures] = useLoaderDeferData(featuresPromise, organizationId);
+  const [featuresDeferred = fallbackFeatures] = useLoaderDeferData(featuresPromise, organizationId);
 
-  const [billing = fallbackBilling] = useLoaderDeferData(billingPromise, organizationId);
+  const [billingDeferred = fallbackBilling] = useLoaderDeferData(billingPromise, organizationId);
 
-  return { features, billing };
+  // If scratchpad/local usage, enable Git Sync and bypass remote permissions
+  if (organizationId && isScratchpadOrganizationId(organizationId)) {
+    const scratchpadFeatures = {
+      ...fallbackFeatures,
+      gitSync: { enabled: true, reason: '' },
+    } as const;
+    return { features: scratchpadFeatures, billing: fallbackBilling };
+  }
+
+  return { features: featuresDeferred, billing: billingDeferred };
 }
 
 /**
